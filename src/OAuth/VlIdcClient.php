@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VetorZero\VlIdcBundle\OAuth;
 
 use KnpU\OAuth2ClientBundle\Client\OAuth2PKCEClient;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Client do login na central: além do PKCE, manda um `nonce` no pedido de login e o guarda na
@@ -15,7 +16,7 @@ class VlIdcClient extends OAuth2PKCEClient
     public const string NONCE_KEY = 'vl_idc_nonce';
 
 
-    public function redirect(array $scopes = [], array $options = [])
+    public function redirect(array $scopes = [], array $options = []): RedirectResponse
     {
         $this->getSession()->set(self::NONCE_KEY, $nonce = bin2hex(random_bytes(32)));
 
