@@ -4,7 +4,7 @@ As mudanças de cada versão, para saber o que atualizar ao subir de versão. O 
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões, o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## Não lançado
+## 2.1.0 - 2026-12-01
 
 ### Adicionado
 
