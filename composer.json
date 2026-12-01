@@ -18,10 +18,14 @@
         "symfony/routing": "^7.4 || ^8.1"
     },
     "require-dev": {
+        "knpuniversity/oauth2-client-bundle": "^2.20",
         "phpunit/phpunit": "^12.5.42",
         "symfony/cache": "^7.4 || ^8.1",
         "symfony/event-dispatcher": "^7.4 || ^8.1",
         "symfony/http-client": "^7.4 || ^8.1"
+    },
+    "suggest": {
+        "knpuniversity/oauth2-client-bundle": "Para o login com o VlIdcClient (PKCE + nonce)"
     },
     "autoload": {
         "psr-4": {

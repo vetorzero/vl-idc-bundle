@@ -84,7 +84,7 @@ knpu_oauth2_client:
         vl-idc:
             type: generic
             provider_class: VetorZero\VlIdcBundle\OAuth\VlIdcProvider
-            client_class: KnpU\OAuth2ClientBundle\Client\OAuth2PKCEClient
+            client_class: VetorZero\VlIdcBundle\OAuth\VlIdcClient
             client_id: '%env(VL_IDC_CLIENT_ID)%'
             client_secret: '%env(VL_IDC_CLIENT_SECRET)%'
             provider_options:
@@ -93,6 +93,9 @@ knpu_oauth2_client:
 ```
 
 O client na central precisa do grant `authorization_code` com PKCE e do redirect URI dessa rota.
+
+O `VlIdcClient` é o `OAuth2PKCEClient` do KnpU que também manda um `nonce` no pedido de login e o
+guarda na sessão. Na volta, `consumeNonce()` devolve esse `nonce` e o tira da sessão.
 
 Depois do login, o `IdTokenVerifier::verify()` confere o `id_token` da resposta e devolve um
 `IdToken` com o `sub` (a pessoa) e o `sid` (a sessão da central). Guarde o `sid` se quiser

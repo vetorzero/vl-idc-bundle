@@ -6,6 +6,12 @@ As mudanças de cada versão, para saber o que atualizar ao subir de versão. O 
 
 ## Não lançado
 
+### Adicionado
+
+- `VlIdcClient`, o client do login: o `OAuth2PKCEClient` do KnpU que também manda um `nonce` no
+  pedido de login e o devolve com `consumeNonce()`. Use-o como `client_class` do
+  `knpu_oauth2_client`.
+
 ### Alterado
 
 - Licença MIT.
