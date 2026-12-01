@@ -41,6 +41,19 @@ class VlIdcProvider extends AbstractProvider
     }
 
 
+    /**
+     * Para onde mandar a pessoa para sair também da central. Com o `client_id`, a saída é direta,
+     * desde que a `post_logout_redirect_uri` esteja cadastrada no client.
+     */
+    public function getEndSessionUrl(string $postLogoutRedirectUri): string
+    {
+        return "{$this->baseUrl}/end-session?" . http_build_query([
+            'client_id' => $this->clientId,
+            'post_logout_redirect_uri' => $postLogoutRedirectUri,
+        ], encoding_type: PHP_QUERY_RFC3986);
+    }
+
+
     protected function getDefaultScopes(): array
     {
         return ['openid', 'email', 'profile'];
