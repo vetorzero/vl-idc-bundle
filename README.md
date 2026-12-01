@@ -107,6 +107,13 @@ $idToken = $idTokenVerifier->verify($accessToken->getValues()['id_token'], $clie
 
 Guarde o `sid` se quiser encerrar a sessão local num back-channel logout.
 
+Para sair também da central, depois de encerrar a sessão local, mande a pessoa para o endereço de
+saída. A `post_logout_redirect_uri` precisa estar cadastrada no client:
+
+```php
+return new RedirectResponse($provider->getEndSessionUrl('https://meu-sistema.exemplo.com.br/'));
+```
+
 ### Tokens máquina-a-máquina
 
 Para chamar outro sistema, peça um token com o client id dele como audience:

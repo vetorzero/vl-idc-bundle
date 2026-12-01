@@ -4,6 +4,12 @@ As mudanças de cada versão, para saber o que atualizar ao subir de versão. O 
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões, o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## 2.1.0 - 2026-12-01
+
+### Adicionado
+
+- `VlIdcProvider::getEndSessionUrl()`, o endereço para sair também da central.
+
 ## 2.0.0 - 2026-12-01
 
 ### Quebra de compatibilidade
