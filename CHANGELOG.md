@@ -6,6 +6,13 @@ As mudanças de cada versão, para saber o que atualizar ao subir de versão. O 
 
 ## Não lançado
 
+### Quebra de compatibilidade
+
+- `IdTokenVerifier::verify()` exige o `nonce` do pedido de login, como pede o guia de integração
+  da central, e recusa o id_token sem ele ou com outro. Para atualizar:
+  1. troque o `client_class` do `knpu_oauth2_client` para `VetorZero\VlIdcBundle\OAuth\VlIdcClient`;
+  2. passe o `nonce` ao conferir o id_token: `verify($idToken, $client->consumeNonce())`.
+
 ### Adicionado
 
 - `VlIdcClient`, o client do login: o `OAuth2PKCEClient` do KnpU que também manda um `nonce` no

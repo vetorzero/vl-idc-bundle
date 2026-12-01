@@ -97,9 +97,15 @@ O client na central precisa do grant `authorization_code` com PKCE e do redirect
 O `VlIdcClient` é o `OAuth2PKCEClient` do KnpU que também manda um `nonce` no pedido de login e o
 guarda na sessão. Na volta, `consumeNonce()` devolve esse `nonce` e o tira da sessão.
 
-Depois do login, o `IdTokenVerifier::verify()` confere o `id_token` da resposta e devolve um
-`IdToken` com o `sub` (a pessoa) e o `sid` (a sessão da central). Guarde o `sid` se quiser
-encerrar a sessão local num back-channel logout.
+Depois do login, o `IdTokenVerifier::verify()` confere o `id_token` da resposta, inclusive se o
+`nonce` é o mesmo do pedido, e devolve um `IdToken` com o `sub` (a pessoa) e o `sid` (a sessão da
+central):
+
+```php
+$idToken = $idTokenVerifier->verify($accessToken->getValues()['id_token'], $client->consumeNonce());
+```
+
+Guarde o `sid` se quiser encerrar a sessão local num back-channel logout.
 
 ### Tokens máquina-a-máquina
 

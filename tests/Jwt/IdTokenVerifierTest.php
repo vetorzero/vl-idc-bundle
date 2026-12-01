@@ -17,6 +17,7 @@ use VetorZero\VlIdcBundle\Jwt\KeySet;
 class IdTokenVerifierTest extends TestCase
 {
     private const FERIAS = 'ferias-test';
+    private const NONCE = 'nonce-do-login';
 
     private static \OpenSSLAsymmetricKey $key;
     private static \OpenSSLAsymmetricKey $otherKey;
@@ -49,7 +50,7 @@ class IdTokenVerifierTest extends TestCase
 
     public function testReadsSubAndSid(): void
     {
-        $token = $this->verifier->verify($this->idToken());
+        $token = $this->verifier->verify($this->idToken(), self::NONCE);
 
         $this->assertSame('vlidc_usr_01', $token->sub);
         $this->assertSame('sess-1', $token->sid);
@@ -58,13 +59,13 @@ class IdTokenVerifierTest extends TestCase
 
     public function testSidIsOptional(): void
     {
-        $this->assertNull($this->verifier->verify($this->idToken(['sid' => null]))->sid);
+        $this->assertNull($this->verifier->verify($this->idToken(['sid' => null]), self::NONCE)->sid);
     }
 
 
     public function testAcceptsAudienceList(): void
     {
-        $token = $this->verifier->verify($this->idToken(['aud' => ['outro', self::FERIAS]]));
+        $token = $this->verifier->verify($this->idToken(['aud' => ['outro', self::FERIAS]]), self::NONCE);
 
         $this->assertSame('vlidc_usr_01', $token->sub);
     }
@@ -73,28 +74,28 @@ class IdTokenVerifierTest extends TestCase
     public function testRejectsOtherIssuer(): void
     {
         $this->expectException(InvalidTokenException::class);
-        $this->verifier->verify($this->idToken(['iss' => 'https://outra.test']));
+        $this->verifier->verify($this->idToken(['iss' => 'https://outra.test']), self::NONCE);
     }
 
 
     public function testRejectsOtherAudience(): void
     {
         $this->expectException(InvalidTokenException::class);
-        $this->verifier->verify($this->idToken(['aud' => 'outro']));
+        $this->verifier->verify($this->idToken(['aud' => 'outro']), self::NONCE);
     }
 
 
     public function testRejectsSignatureFromOtherKey(): void
     {
         $this->expectException(InvalidTokenException::class);
-        $this->verifier->verify($this->idToken(key: self::$otherKey));
+        $this->verifier->verify($this->idToken(key: self::$otherKey), self::NONCE);
     }
 
 
     public function testRejectsExpiredToken(): void
     {
         $this->expectException(InvalidTokenException::class);
-        $this->verifier->verify($this->idToken(['iat' => time() - 3600, 'exp' => time() - 600]));
+        $this->verifier->verify($this->idToken(['iat' => time() - 3600, 'exp' => time() - 600]), self::NONCE);
     }
 
 
@@ -102,7 +103,31 @@ class IdTokenVerifierTest extends TestCase
     {
         $this->expectException(InvalidTokenException::class);
         $this->expectExceptionMessage('no sub');
-        $this->verifier->verify($this->idToken(['sub' => null]));
+        $this->verifier->verify($this->idToken(['sub' => null]), self::NONCE);
+    }
+
+
+    public function testRejectsTokenWithoutNonce(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('nonce');
+        $this->verifier->verify($this->idToken(['nonce' => null]), self::NONCE);
+    }
+
+
+    public function testRejectsTokenFromAnotherLoginRequest(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('nonce');
+        $this->verifier->verify($this->idToken(['nonce' => 'outro-login']), self::NONCE);
+    }
+
+
+    public function testRejectsAnEmptyExpectedNonce(): void
+    {
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('nonce');
+        $this->verifier->verify($this->idToken(['nonce' => '']), '');
     }
 
 
@@ -116,6 +141,7 @@ class IdTokenVerifierTest extends TestCase
             'exp' => time() + 300,
             'sub' => 'vlidc_usr_01',
             'sid' => 'sess-1',
+            'nonce' => self::NONCE,
         ];
         openssl_pkey_export($key ?? self::$key, $pem);
 
