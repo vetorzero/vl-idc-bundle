@@ -21,10 +21,12 @@ class IdTokenVerifier
 
 
     /**
+     * @param string $nonce o que este client mandou no pedido de login
+     *
      * @throws InvalidTokenException
      * @throws ExceptionInterface quando a central não pôde ser consultada
      */
-    public function verify(string $jwt): IdToken
+    public function verify(string $jwt, string $nonce): IdToken
     {
         $claims = $this->keySet->decode($jwt)->claims;
 
@@ -34,6 +36,11 @@ class IdTokenVerifier
 
         if (!\in_array($this->clientId, (array)($claims->aud ?? []), true)) {
             throw new InvalidTokenException('Token audience does not include this app');
+        }
+
+        $claimedNonce = $claims->nonce ?? null;
+        if ($nonce === '' || !\is_string($claimedNonce) || !hash_equals($nonce, $claimedNonce)) {
+            throw new InvalidTokenException('Token nonce does not match the login request');
         }
 
         $sub = $claims->sub ?? null;
